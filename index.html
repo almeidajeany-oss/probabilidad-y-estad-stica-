@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web de Probabilidad y Estadística</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Probabilidad y Estadística</h1>
+    <p class="subtitle">Temas vistos en la unidad</p>
+  </header>
+
+  <main class="container">
+    <!-- Sección: Datos y Estadísticos -->
+    <section class="section">
+      <h2>1) Datos & Estadísticos</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Datos del experimento</h3>
+          <p class="note">Los <strong>datos se generan automáticamente</strong> (20 valores uniformes en [0, 100]) al cargar la página. Puedes regenerar cuando quieras.</p>
+          <div class="form-row">
+            <button id="btnRegenerar">Regenerar datos</button>
+            <button id="btnLimpiarDatos" class="secondary">Limpiar</button>
+          </div>
+          <div class="form-row">
+            <input type="text" id="inputDato" placeholder="Agregar manualmente (opcional): ej. 12.5" />
+            <button id="btnAgregar">Agregar</button>
+          </div>
+          <div class="form-row">
+            <textarea id="inputPegado" rows="3" placeholder="Pega una lista separada por comas/espacios (opcional)"></textarea>
+            <button id="btnAgregarPegado">Agregar lista</button>
+          </div>
+          <div class="pill">Total de datos: <span id="totalDatos">0</span></div>
+          <div class="datos-container">
+            <h4>Datos actuales</h4>
+            <div id="listaDatos" class="lista-datos"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Estadísticos descriptivos</h3>
+          <div class="stats-grid">
+            <div class="stat"><span>Media</span><strong id="statMedia">—</strong></div>
+            <div class="stat"><span>Mediana</span><strong id="statMediana">—</strong></div>
+            <div class="stat"><span>Moda</span><strong id="statModa">—</strong></div>
+            <div class="stat"><span>Mínimo</span><strong id="statMin">—</strong></div>
+            <div class="stat"><span>Máximo</span><strong id="statMax">—</strong></div>
+            <div class="stat"><span>Rango</span><strong id="statRango">—</strong></div>
+          </div>
+          <p class="note">Se actualizan automáticamente al cambiar los datos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección: Frecuencias y Gráficas -->
+    <section class="section">
+      <h2>2) Frecuencias & Gráficas</h2>
+      <div class="card">
+        <h3>Tabla de frecuencias (Sturges)</h3>
+        <p class="note">Se calcula en automático usando <strong>k de Sturges</strong>. k actual: <strong id="kInfo">—</strong></p>
+        <div class="table-wrapper">
+          <table id="tablaFrecuencias">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Límite inferior</th>
+                <th>Límite superior</th>
+                <th>Marca de clase</th>
+                <th>fi</th>
+                <th>fr</th>
+                <th>Fi</th>
+                <th>Fr</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Totales</td>
+                <td id="totalFi">0</td>
+                <td id="totalFr">0</td>
+                <td id="totalFiAcum">0</td>
+                <td id="totalFrAcum">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3>Histograma</h3>
+          <canvas id="chartHistograma" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>Polígono de frecuencias</h3>
+          <canvas id="chartPoligono" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>Ojiva (Fi)</h3>
+          <canvas id="chartOjiva" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>Pareto (valores discretos)</h3>
+          <canvas id="chartPareto" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección: Conjuntos & Probabilidad -->
+    <section class="section">
+      <h2>3) Conjuntos & Probabilidad</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Operaciones con conjuntos</h3>
+          <p class="note">Ingresa elementos separados por comas. Se ignoran espacios duplicados.</p>
+          <div class="form-row"><label>U</label><input id="setU" type="text" placeholder="ej. 1,2,3,4,5,6,7,8,9,10" /></div>
+          <div class="form-row"><label>A</label><input id="setA" type="text" placeholder="ej. 1,3,5,7,9" /></div>
+          <div class="form-row"><label>B</label><input id="setB" type="text" placeholder="ej. 2,3,5,7" /></div>
+          <div class="form-row">
+            <button id="btnConjuntos">Calcular conjuntos</button>
+            <button id="btnLimpiarConj" class="secondary">Limpiar</button>
+          </div>
+          <div id="resConjuntos" class="result"></div>
+        </div>
+        <div class="card">
+          <h3>Probabilidad básica</h3>
+          <ul class="prob-list">
+            <li>P(A) = <strong id="pA">—</strong></li>
+            <li>P(B) = <strong id="pB">—</strong></li>
+            <li>P(A ∩ B) = <strong id="pAintB">—</strong></li>
+            <li>P(A ∪ B) = <strong id="pAunionB">—</strong></li>
+            <li>P(A|B) = <strong id="pA_given_B">—</strong></li>
+            <li>P(B|A) = <strong id="pB_given_A">—</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección: Árbol -->
+    <section class="section">
+      <h2>4) Regla multiplicativa & Árbol</h2>
+      <div class="card">
+        <p class="note">Define resultados y probabilidades para cada nivel. Las probabilidades de cada nivel deben sumar 1.</p>
+        <div class="grid three">
+          <div>
+            <h4>Nivel 1</h4>
+            <label>Resultados</label>
+            <input id="niv1Out" type="text" placeholder="ej. A,B" />
+            <label>Probabilidades</label>
+            <input id="niv1Prob" type="text" placeholder="ej. 0.6,0.4" />
+          </div>
+          <div>
+            <h4>Nivel 2</h4>
+            <label>Resultados (por rama, iguales)</label>
+            <input id="niv2Out" type="text" placeholder="ej. X,Y" />
+            <label>Probabilidades</label>
+            <input id="niv2Prob" type="text" placeholder="ej. 0.5,0.5" />
+          </div>
+          <div>
+            <h4>Nivel 3 (opcional)</h4>
+            <label>Resultados (por rama, iguales)</label>
+            <input id="niv3Out" type="text" placeholder="ej. Éxito,Fallo" />
+            <label>Probabilidades</label>
+            <input id="niv3Prob" type="text" placeholder="ej. 0.7,0.3" />
+          </div>
+        </div>
+        <div class="form-row">
+          <button id="btnArbol">Generar árbol & calcular</button>
+          <button id="btnLimpiarArbol" class="secondary">Limpiar</button>
+        </div>
+        <div class="grid two">
+          <div class="card sub">
+            <h3>Árbol</h3>
+            <svg id="svgArbol" width="100%" height="400" class="svg-arbol"></svg>
+          </div>
+          <div class="card sub">
+            <h3>Rutas y probabilidades</h3>
+            <div id="resArbol" class="result scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección: Combinatoria -->
+    <section class="section">
+      <h2>5) Permutaciones & Combinaciones</h2>
+      <div class="grid two">
+        <div class="card">
+          <div class="form-row">
+            <label>n</label><input type="number" id="inputN" min="0" value="5" />
+            <label>r</label><input type="number" id="inputR" min="0" value="3" />
+            <button id="btnCalcularNR">Calcular</button>
+          </div>
+          <ul class="prob-list">
+            <li>n! = <strong id="valFactN">—</strong></li>
+            <li>r! = <strong id="valFactR">—</strong></li>
+            <li>(n−r)! = <strong id="valFactNR">—</strong></li>
+            <li>Permutaciones nPr = <strong id="valPerm">—</strong></li>
+            <li>Combinaciones nCr = <strong id="valComb">—</strong></li>
+          </ul>
+        </div>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Hecho por: Jeanine Grissell Almeida Puga</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
